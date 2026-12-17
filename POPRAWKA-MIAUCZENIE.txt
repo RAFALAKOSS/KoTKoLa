@@ -1,0 +1,26 @@
+Poprawka miauczenia KoTKoLa (wersja 1.3)
+========================================
+
+Przyczyna
+  Dźwięki kola_miau_1..4.wav były w aplikacji i są głośne/poprawne.
+  Problem był w odtwarzaniu: SoundPool z USAGE_GAME + CONTENT_TYPE_SONIFICATION
+  na części telefonów jest wyciszany razem z dźwiękami systemowymi, a play()
+  przed zakończeniem asynchronicznego load() po prostu milczy.
+
+Co zmieniono
+  1. Nowy plik app/src/main/java/pl/kotkola/MeowPlayer.kt
+     - MediaPlayer zamiast SoundPool, głośność multimediów (USAGE_MEDIA),
+     - losuje 1 z 4 miauknięć, nie powtarza tego samego dwa razy z rzędu,
+     - zwalnia zasoby po zakończeniu/błędzie, błąd dźwięku nie wywala tapety.
+  2. KolaWallpaperService.kt - używa MeowPlayer, większy obszar dotyku kota.
+  3. SettingsActivity.kt - przycisk "Przetestuj miauczenie".
+     Jeśli w aplikacji miauczy, a na tapecie nie, to launcher nie przekazuje
+     dotyku tapecie - wtedy dotykaj dokładnie w kota na ekranie głównym
+     (nie na blokadzie) i sprawdź głośność multimediów.
+  4. Wersja podbita do 1.3 (versionCode 3).
+
+Jak zbudować APK
+  Wgraj zawartość tego folderu do repozytorium na GitHub (razem z .github),
+  zakładka Actions -> "Zbuduj APK" -> Artifacts -> KoTKoLa-apk.
+  Albo Android Studio: File > Open > Build > Build APK(s).
+  Lokalnie u Żuczka nie zbudowano: brak JDK i Android SDK w środowisku.
