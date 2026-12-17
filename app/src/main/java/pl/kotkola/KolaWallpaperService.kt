@@ -12,6 +12,8 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.media.AudioAttributes
+import android.media.SoundPool
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -82,6 +84,27 @@ class KolaWallpaperService : WallpaperService() {
         private var bubbleUntil = 0L
         private val rect = RectF()
 
+        // miauknięcia Koli (res/raw), losowane przy dotknięciu
+        private val sounds = SoundPool.Builder()
+            .setMaxStreams(2)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            ).build()
+        private val meows = listOf(R.raw.kola_miau_1, R.raw.kola_miau_2, R.raw.kola_miau_3, R.raw.kola_miau_4)
+            .map { sounds.load(this@KolaWallpaperService, it, 1) }
+        private var lastMeow = -1
+
+        private fun meow() {
+            var i = Random.nextInt(meows.size)
+            if (meows.size > 1 && i == lastMeow) i = (i + 1 + Random.nextInt(meows.size - 1)) % meows.size
+            lastMeow = i
+            val rate = 0.94f + Random.nextFloat() * 0.12f
+            sounds.play(meows[i], 1f, 1f, 1, 0, rate)
+        }
+
         private val frame = object : Runnable {
             override fun run() {
                 if (!visible) return
@@ -100,6 +123,7 @@ class KolaWallpaperService : WallpaperService() {
         override fun onDestroy() {
             prefs.unregisterOnSharedPreferenceChangeListener(listener)
             handler.removeCallbacks(frame)
+            sounds.release()
             super.onDestroy()
         }
 
@@ -138,9 +162,11 @@ class KolaWallpaperService : WallpaperService() {
                 if (r.contains(e.x, e.y)) {
                     if (state == "sleep") {
                         say("Mrrr?")
+                        meow()
                         go("sit", 3f, 6f)
                     } else {
                         say(listOf("Miau!", "Mrrr", "Mrau?", "Pogłaszcz mnie").random())
+                        meow()
                         hopT = 0f
                     }
                 }
