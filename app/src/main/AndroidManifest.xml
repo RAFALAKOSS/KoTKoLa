@@ -3,6 +3,10 @@
 
     <uses-feature android:name="android.software.live_wallpaper" android:required="true" />
 
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- tylko do zapamiętania obecnej tapety przed ustawieniem Koli (Android 12 i starsze) -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+
     <application
         android:allowBackup="true"
         android:icon="@drawable/kola_icon"
